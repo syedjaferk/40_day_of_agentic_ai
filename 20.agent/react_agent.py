@@ -1,7 +1,7 @@
 """A minimal ReAct agent loop with guardrails, built by hand (no framework magic)."""
-from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 from common import TOOLS, llm
+from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
 
 REACT_SYSTEM = """You are a careful assistant that solves tasks using tools.
 - Use tools for every fact and every calculation. Never guess numbers.
@@ -10,7 +10,9 @@ REACT_SYSTEM = """You are a careful assistant that solves tasks using tools.
 - When you have everything, reply with the final answer and no tool call."""
 
 
-def react_agent(task: str, tools=TOOLS, max_steps: int = 8, verbose: bool = True) -> str:
+def react_agent(
+    task: str, tools=TOOLS, max_steps: int = 8, verbose: bool = True
+) -> str:
     tool_map = {t.name: t for t in tools}
     llm_with_tools = llm.bind_tools(tools)
     messages = [SystemMessage(REACT_SYSTEM), HumanMessage(task)]
@@ -36,7 +38,9 @@ def react_agent(task: str, tools=TOOLS, max_steps: int = 8, verbose: bool = True
             if name not in tool_map:  # hallucinated tool
                 result = f"ERROR: unknown tool '{name}'. Available: {list(tool_map)}"
             elif signature in seen_calls:  # loop guard
-                result = "ERROR: you already made this exact call. Use the earlier result."
+                result = (
+                    "ERROR: you already made this exact call. Use the earlier result."
+                )
             else:
                 seen_calls.add(signature)
                 try:
@@ -45,7 +49,9 @@ def react_agent(task: str, tools=TOOLS, max_steps: int = 8, verbose: bool = True
                     result = f"ERROR: {e}"
 
             if verbose:
-                print(f"[step {step}] ACTION: {name}({args})  ->  OBSERVATION: {result}")
+                print(
+                    f"[step {step}] ACTION: {name}({args})  ->  OBSERVATION: {result}"
+                )
             messages.append(ToolMessage(content=str(result), tool_call_id=call["id"]))
 
     return "STOPPED: reached max_steps without a final answer."
@@ -53,4 +59,5 @@ def react_agent(task: str, tools=TOOLS, max_steps: int = 8, verbose: bool = True
 
 if __name__ == "__main__":
     from common import QUESTION
+
     print("\nFINAL:", react_agent(QUESTION))
