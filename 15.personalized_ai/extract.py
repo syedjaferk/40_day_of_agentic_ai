@@ -3,7 +3,7 @@
 from profile import get_profile, update_profile
 from typing import Literal
 
-from model import llm
+from model import model as llm
 from pydantic import BaseModel, Field
 
 
@@ -18,7 +18,7 @@ class ProfileUpdate(BaseModel):
     allergies: list[str] = Field(default_factory=list)
 
 
-extractor = llm.with_structured_output(ProfileUpdate)
+extractor = llm.with_structured_output(ProfileUpdate, method="json_schema")
 
 
 def learn_from(user_id: str, message: str):

@@ -7,7 +7,7 @@ engineering techniques against Groq (via the raw HTTP call_groq()).
 Usage:
     python run_examples.py
     python run_examples.py --technique few_shot
-    python run_examples.py --model llama-3.3-70b-versatile
+    python run_examples.py --model openai/gpt-oss-120b
 """
 
 import argparse

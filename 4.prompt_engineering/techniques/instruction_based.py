@@ -50,7 +50,8 @@ def build_after_prompt() -> ChatPromptTemplate:
                 "ONLY a single valid JSON object — no markdown fences, no prose "
                 "before or after. Use null for any field not mentioned in the "
                 "text. Do not guess.\n\n"
-                f"JSON fields required:\n{schema_hint}",
+                "JSON fields required:\n"
+                + schema_hint.replace("{", "{{").replace("}", "}}"),
             ),
             ("human", "{text}"),
         ]

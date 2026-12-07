@@ -1,14 +1,19 @@
 """LangChain agent that loads tools from the MCP server and uses them.
 
 pip install langchain langchain-mcp-adapters mcp langchain-groq
-export GROQ_API_KEY=...
+export GROQ_API_KEY=...   (or put it in a .env file)
 python agent_client.py
 """
 import asyncio
+import sys
+from pathlib import Path
 
+from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_mcp_adapters.client import MultiServerMCPClient
+
+load_dotenv()
 
 
 async def main():
@@ -16,8 +21,8 @@ async def main():
     client = MultiServerMCPClient(
         {
             "math": {
-                "command": "python",
-                "args": ["math_server.py"],  # use an absolute path if run elsewhere
+                "command": sys.executable,
+                "args": [str(Path(__file__).parent / "math_server.py")],
                 "transport": "stdio",
             },
             # Example of a remote server over HTTP:
@@ -30,7 +35,7 @@ async def main():
     print("Loaded tools:", [t.name for t in tools])
 
     # 3. Plug them into an agent using a Groq-hosted model (reads GROQ_API_KEY)
-    llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0)
+    llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0)
     agent = create_agent(llm, tools)
 
     # 4. Ask something that needs the tools

@@ -1,5 +1,6 @@
 """BONUS (MCP intro) - LangChain agent consuming tools from an MCP server."""
 import asyncio
+import sys
 from pathlib import Path
 
 from langchain.agents import create_agent
@@ -12,7 +13,7 @@ async def main():
         {
             "utils": {
                 "transport": "stdio",
-                "command": "python",
+                "command": sys.executable,
                 "args": [str(Path(__file__).parent / "mcp_server.py")],
             }
         }

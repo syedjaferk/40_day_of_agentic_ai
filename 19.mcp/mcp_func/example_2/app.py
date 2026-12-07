@@ -1,27 +1,32 @@
 import asyncio
+import os
+import sys
+from pathlib import Path
 
+from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_mcp_adapters.client import MultiServerMCPClient
+
+load_dotenv()  # expects GROQ_API_KEY and TAVILY_API_KEY in .env
 
 
 async def main():
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
         temperature=0,
-        groq_api_key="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",
     )
 
     client = MultiServerMCPClient(
         {
             "math": {
                 "transport": "stdio",
-                "command": "python",
-                "args": ["./local_mcp.py"],
+                "command": sys.executable,
+                "args": [str(Path(__file__).parent / "local_mcp.py")],
             },
             "search": {
                 "transport": "http",
-                "url": "https://mcp.tavily.com/mcp/?tavilyApiKey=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",
+                "url": f"https://mcp.tavily.com/mcp/?tavilyApiKey={os.environ['TAVILY_API_KEY']}",
             },
         }
     )

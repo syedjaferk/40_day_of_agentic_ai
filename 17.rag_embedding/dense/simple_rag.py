@@ -4,6 +4,9 @@ import chromadb
 from groq import Groq
 from sentence_transformers import SentenceTransformer
 from visualizer import visualize_embeddings_tsne
+from dotenv import load_dotenv
+
+load_dotenv()
 
 embedding_model = SentenceTransformer("BAAI/bge-small-en")
 client = chromadb.PersistentClient(path="./chroma_db")

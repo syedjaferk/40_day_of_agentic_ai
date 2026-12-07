@@ -1,5 +1,6 @@
 import asyncio
 import sys
+from pathlib import Path
 
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
@@ -8,7 +9,7 @@ from mcp.client.stdio import StdioServerParameters, stdio_client
 async def main():
     server_params = StdioServerParameters(
         command=sys.executable,
-        args=["server.py"],
+        args=[str(Path(__file__).parent / "server.py")],
     )
 
     async with stdio_client(server_params) as (read_stream, write_stream):
